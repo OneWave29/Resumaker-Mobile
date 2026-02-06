@@ -1,5 +1,6 @@
 package com.resumaker.app.component.button
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,19 +26,42 @@ fun PrimaryButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    filled: Boolean = true,
     backgroundColor: Color = Color(0xFF2161EE),
-    contentColor: Color = Color.White
+    contentColor: Color = Color.White,
+    showShadow: Boolean = false
 ) {
+    val primaryBlue = Color(0xFF2161EE)
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp),
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = backgroundColor,
-            contentColor = contentColor
-        )
+            containerColor = if (filled) backgroundColor else Color.Transparent,
+            contentColor = if (filled) contentColor else primaryBlue
+        ),
+        border = if (filled) null else BorderStroke(1.dp, primaryBlue),
+        elevation = if (showShadow) {
+            ButtonDefaults.buttonElevation(
+                defaultElevation = 6.dp,
+                pressedElevation = 3.dp,
+                focusedElevation = 6.dp,
+                hoveredElevation = 6.dp,
+                disabledElevation = 0.dp
+            )
+        } else {
+            ButtonDefaults.buttonElevation(
+                defaultElevation = 0.dp,
+                pressedElevation = 0.dp,
+                focusedElevation = 0.dp,
+                hoveredElevation = 0.dp,
+                disabledElevation = 0.dp
+            )
+        }
     ) {
         Text(text = text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
     }

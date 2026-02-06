@@ -1,5 +1,6 @@
 package com.resumaker.app.ui.resumecreate
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.SaveAlt
@@ -28,6 +28,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,10 +39,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.resumaker.app.component.button.PrimaryButton
-import com.resumaker.app.component.card.ResumePreviewCard
+import com.resumaker.app.component.card.GeneratedResumeContentCard
+import com.resumaker.app.component.card.PlaceholderResumeCard
 import com.resumaker.app.component.progress.StepProgressBar
 import com.resumaker.app.component.section.InfoBanner
 import com.resumaker.app.ui.theme.ResumakerTheme
+import org.koin.androidx.compose.koinViewModel
 
 private val PrimaryBlue = Color(0xFF2161EE)
 
@@ -49,8 +53,11 @@ fun ResumeCompletionScreen(
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,
     onSaveClick: () -> Unit,
-    onCloseClick: () -> Unit = {}
+    onCloseClick: () -> Unit = {},
+    viewModel: ResumeCompletionViewModel = koinViewModel()
 ) {
+    BackHandler(onBack = onBackClick)
+    val generatedResume by viewModel.generatedResume.collectAsState()
     Scaffold(
         topBar = {
             Row(
@@ -59,13 +66,7 @@ fun ResumeCompletionScreen(
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onBackClick) {
-                    Icon(
-                        Icons.Default.ArrowBackIosNew,
-                        contentDescription = "뒤로가기",
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                Spacer(modifier = Modifier.size(48.dp))
                 Text(
                     text = "이력서 완성",
                     modifier = Modifier.weight(1f),
@@ -155,8 +156,13 @@ fun ResumeCompletionScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // TODO: 서버에서 받아온 이력서 데이터를 렌더링하는 영역. 현재는 하드코딩된 미리보기.
-            ResumePreviewCard()
+            generatedResume?.items?.let { items ->
+                if (items.isNotEmpty()) {
+                    GeneratedResumeContentCard(items = items)
+                } else {
+                    PlaceholderResumeCard()
+                }
+            } ?: PlaceholderResumeCard()
 
             Spacer(modifier = Modifier.height(24.dp))
 
